@@ -1,0 +1,15 @@
+/windows/index.html
+/build/
+/dist/
+*.jks
+*.keystore
+*.p12
+*.apk
+*.apk.idsig
+*.exe
+*.sk2
+*.sk3
+*.sk5
+*.zip
+.env
+__pycache__/
