@@ -1,0 +1,2623 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'"
+    />
+    <title>SceneKit · k7m.kr 모드 편집기</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f6f1;
+        color: #202f2a;
+        font:
+          15px/1.55 system-ui,
+          "Malgun Gothic",
+          sans-serif;
+        word-break: keep-all;
+      }
+      main,
+      header > div {
+        max-width: 1230px;
+        margin: auto;
+        padding: 0 24px;
+      }
+      header {
+        background: #153e36;
+        color: #fff;
+      }
+      header > div,
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header > div {
+        height: 62px;
+      }
+      header b {
+        font-size: 20px;
+        letter-spacing: -0.5px;
+      }
+      header small {
+        color: #c7f4d9;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        letter-spacing: -1.5px;
+        font-size: 30px;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.6px;
+      }
+      p,
+      small,
+      .muted {
+        color: #546860;
+        font-size: 13px;
+      }
+      main {
+        padding-top: 24px;
+        padding-bottom: 50px;
+      }
+      section,
+      details {
+        background: #fff;
+        border: 1px solid #dfe5de;
+        border-radius: 15px;
+        padding: 18px;
+        margin-top: 16px;
+      }
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+      }
+      details li {
+        margin: 6px 0;
+      }
+      details p {
+        margin-top: 7px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(350px, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      aside {
+        position: sticky;
+        top: 0;
+      }
+      button,
+      input,
+      select,
+      textarea,
+      .file {
+        font: inherit;
+        color: inherit;
+        max-width: 100%;
+        border: 1px solid #cad7cf;
+        border-radius: 8px;
+        background: white;
+        padding: 8px 10px;
+        min-width: 0;
+      }
+      button,
+      .file {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      button:hover,
+      .file:hover,
+      summary:hover {
+        color: #13785d;
+        border-color: #13785d;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        font-size: 14px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      label input,
+      label select {
+        margin: 4px 0 9px;
+        font-weight: 400;
+      }
+      button.go {
+        background: #10634e;
+        color: #fff;
+        border-color: #10634e;
+      }
+      button.go:hover {
+        background: #184b3f;
+      }
+      button:focus-visible,
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: 2px solid #70b095;
+      }
+      code {
+        font: 13px monospace;
+        background: #f1f4ee;
+        border-radius: 4px;
+        padding: 2px 5px;
+        overflow-wrap: anywhere;
+      }
+      .drops {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 14px 0;
+      }
+      .drop {
+        cursor: pointer;
+        padding: 17px 8px;
+        text-align: center;
+        border: 1px dashed #90b4a1;
+        background: #f1f9f4;
+        border-radius: 10px;
+      }
+      .drop:nth-child(2) {
+        background: #faf5ed;
+        border-color: #cbb193;
+      }
+      .drop:hover,
+      .over {
+        box-shadow: 0 0 0 2px #379578 inset;
+      }
+      .drop strong {
+        display: block;
+        font-size: 17px;
+      }
+      .drop small {
+        display: block;
+        font-weight: 400;
+      }
+      .drop b {
+        font-size: 12px;
+      }
+      input[type="file"] {
+        display: none;
+      }
+      #rows {
+        max-height: 62vh;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      #rows:empty:before {
+        content: "기본 이미지부터 선택하세요. 파일명이 장면명으로 들어갑니다.";
+        display: block;
+        text-align: center;
+        padding: 45px 12px;
+        color: #65756e;
+        font-size: 14px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 27px 48px minmax(80px, 1fr) 48px minmax(95px, 1fr);
+        gap: 8px;
+        align-items: center;
+        border-top: 1px solid #eee;
+        padding: 9px 1px;
+      }
+      .row > div {
+        min-width: 0;
+      }
+      .row small {
+        display: block;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        font-size: 11px;
+      }
+      .row button {
+        padding: 0;
+        height: 58px;
+        overflow: hidden;
+        border-radius: 6px;
+        border: 0;
+        background: #f1f3ef;
+      }
+      .row img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .row select,
+      .row input {
+        padding: 6px;
+      }
+      .row > b {
+        font: 700 14px monospace;
+        color: #107158;
+      }
+      .warn {
+        color: #a04217;
+      }
+      #hint,
+      #status,
+      #check {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+        margin: 6px 0;
+        white-space: pre-line;
+      }
+      #hint:empty,
+      #status:empty,
+      #check:empty {
+        display: none;
+      }
+      #out {
+        font-family: ui-monospace, monospace;
+        line-height: 1.5;
+        font-size: 13px;
+        word-break: break-all;
+        background: #f8faf7;
+        resize: vertical;
+        margin-top: 8px;
+      }
+      #count {
+        font-weight: bold;
+        color: #10634e;
+      }
+      #count.warn {
+        color: #a04217;
+      }
+      .bar + .bar {
+        margin-top: 8px;
+      }
+      .line {
+        border-top: 1px solid #e4e9e4;
+        margin: 14px 0;
+      }
+      .wide {
+        width: 100%;
+        padding: 12px;
+        font-size: 15px;
+        margin: 10px 0 5px;
+      }
+      #sample {
+        display: block;
+        padding: 8px;
+        font-size: 12px;
+        word-break: break-all;
+        margin: 6px 0;
+      }
+      dialog {
+        border: 0;
+        border-radius: 14px;
+        max-width: 95vw;
+        max-height: 95vh;
+        padding: 12px;
+      }
+      dialog::backdrop {
+        background: #0a1b18ab;
+      }
+      #large {
+        max-width: 85vw;
+        max-height: 78vh;
+        display: block;
+        margin: auto;
+      }
+      #pool {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+      }
+      #pool button {
+        flex: 0 0 75px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 4px;
+        font-size: 11px;
+      }
+      #pool img {
+        width: 100%;
+        height: 70px;
+        object-fit: contain;
+        display: block;
+      }
+      #pool:not(:empty) {
+        padding-bottom: 8px;
+      }
+      .chips {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .mini {
+        font-size: 12px;
+        margin-top: 5px;
+      }
+      #toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #153e36;
+        color: #fff;
+        padding: 9px 16px;
+        border-radius: 8px;
+        z-index: 3;
+      }
+      #toast:empty {
+        display: none;
+      }
+      progress {
+        width: 100%;
+        accent-color: #10634e;
+      }
+      #filter {
+        width: 145px;
+        padding: 5px;
+        font-size: 12px;
+      }
+      #how {
+        font-size: 14px;
+      }
+      #how ol {
+        padding-left: 20px;
+      }
+      #first {
+        font-weight: 500;
+        font-size: 12px;
+      }
+      #first input {
+        width: auto;
+        vertical-align: middle;
+        margin: 0 4px 0 0;
+      }
+      a {
+        color: #10634e;
+      }
+      @media (max-width: 890px) {
+        .grid {
+          display: block;
+        }
+        aside {
+          position: static;
+        }
+        main,
+        header > div {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+        section,
+        details {
+          padding: 13px;
+        }
+        .row {
+          grid-template-columns: 22px 36px minmax(70px, 1fr) 36px minmax(78px, 1fr);
+          gap: 4px;
+        }
+        .row select,
+        .row input {
+          font-size: 13px;
+          padding: 6px 3px;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        .drop strong {
+          font-size: 15px;
+        }
+        header small {
+          font-size: 11px;
+        }
+        #filter {
+          width: 110px;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+      textarea {
+        font-weight: 400;
+      }
+      #lore {
+        font-size: 13px;
+        background: #f8faf7;
+      }
+      main,
+      header > div {
+        max-width: 1320px;
+      }
+      .grid {
+        grid-template-columns: minmax(0, 1.65fr) minmax(370px, 1fr);
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .cols.three {
+        grid-template-columns: 1fr 1.3fr 1fr;
+      }
+      .pills {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .pills span {
+        background: #ebf3ef;
+        border-radius: 6px;
+        font-size: 12px;
+        padding: 4px 7px;
+      }
+      #rows {
+        max-height: 58vh;
+      }
+      #rows:empty:before {
+        content: "선택한 조건에 표시할 그림이 없습니다.";
+      }
+      .row {
+        grid-template-columns: 47px minmax(90px, 1.2fr) 118px 119px 65px 30px;
+        gap: 6px;
+      }
+      .row > button:last-child {
+        height: 31px;
+        color: #933e22;
+      }
+      .row label {
+        font-size: 11px;
+      }
+      input,
+      select {
+        font-size: 13px;
+      }
+      .row input,
+      .row select {
+        margin: 1px 0;
+      }
+      .inset {
+        background: #eff6f0;
+        border-radius: 10px;
+        padding: 11px;
+        margin: 10px 0;
+      }
+      .drop {
+        display: block;
+        margin-top: 4px;
+      }
+      .drop b {
+        font-size: 15px;
+      }
+      .mono,
+      textarea {
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        word-break: break-all;
+      }
+      .mini {
+        margin: 6px 0;
+      }
+      .hint {
+        color: #8a451f;
+        font-size: 13px;
+        margin: 7px 0;
+      }
+      #sample {
+        word-break: break-all;
+      }
+      #preview {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      #preview button {
+        width: 80px;
+        height: 86px;
+        padding: 2px;
+        flex-shrink: 0;
+      }
+      #preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      #preview p {
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+      }
+      aside {
+        position: static;
+      }
+      #out {
+        margin: 6px 0;
+      }
+      #stats {
+        color: #0b644c;
+        font-size: 13px;
+      }
+      #issues {
+        max-height: 145px;
+        overflow: auto;
+        white-space: pre-line;
+      }
+      #load,
+      #files {
+        display: none;
+      }
+      @media (max-width: 1080px) {
+        .grid {
+          display: block;
+        }
+      }
+      @media (max-width: 660px) {
+        .row {
+          grid-template-columns: 39px 1fr 1fr 28px;
+          gap: 4px;
+        }
+        .row > button:first-child {
+          grid-row: span 2;
+        }
+        .row > div {
+          grid-column: span 2;
+        }
+        .row > button:last-child {
+          grid-column: 4;
+          grid-row: 1;
+        }
+        .row label:last-of-type {
+          grid-column: 4;
+          grid-row: 2;
+        }
+        .row label:last-of-type input {
+          font-size: 12px;
+          padding: 5px 0;
+        }
+        .row label {
+          font-size: 10px;
+        }
+        .cols.three {
+          grid-template-columns: 1fr 1fr;
+        }
+        .cols.three label:first-child {
+          grid-column: span 2;
+        }
+        .row select {
+          font-size: 12px;
+        }
+        .cols {
+          gap: 5px;
+        }
+      }
+      .workbox {
+        background: #edf5f0;
+        border-color: #c8dacf;
+      }
+      .workbox .bar {
+        justify-content: flex-start;
+      }
+      .workbox select {
+        width: 200px;
+        font-weight: 700;
+      }
+      .workbox input {
+        width: 98px;
+      }
+      .workbox code {
+        background: white;
+        border: 1px solid #dae4db;
+      }
+      .workbox .min {
+        margin-left: auto;
+      }
+      .workbox label input[type="checkbox"] {
+        width: auto;
+        margin: 0 5px 0 0;
+      }
+      .workbox label {
+        font-weight: 400;
+      }
+      #projectnote {
+        color: #893e17;
+      }
+      #allstats {
+        font-size: 13px;
+        font-weight: 600;
+        margin: 6px 0;
+      }
+      #channel {
+        margin-top: 6px;
+      }
+      #work {
+        max-width: 100%;
+      }
+      @media (max-width: 900px) {
+        .workbox .min {
+          margin-left: 0;
+        }
+        .workbox select {
+          width: 100%;
+        }
+      }
+      #report {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+        margin: 9px 0;
+        color: #165340;
+      }
+      #rbox {
+        border-color: #73a292;
+      }
+      #rbox .cols button {
+        padding: 11px 6px;
+      }
+      #rbox button:disabled {
+        cursor: default;
+      }
+      .row .change {
+        display: block;
+        font-size: 11px;
+        line-height: 1.5;
+        width: 100%;
+        height: auto;
+        text-align: left;
+        color: #0e6d54;
+        background: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-decoration: underline;
+      }
+      #unused {
+        width: 100%;
+        margin-top: 7px;
+      }
+      #rprog {
+        margin-top: 8px;
+      }
+      .cfgrow {
+        display: grid;
+        grid-template-columns: 75px minmax(0, 1fr) auto;
+        align-items: center;
+        border-top: 1px solid #e5ede9;
+        padding: 10px 0;
+        gap: 7px;
+      }
+      .pills button {
+        background: #f1f7f3;
+        border-color: #dce8e2;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      .pills button i {
+        margin-right: 7px;
+        color: #066650;
+        font: bold 14px monospace;
+      }
+      .pills button:hover {
+        background: #dcf0e5;
+      }
+      .pills button:nth-child(1) {
+        border-color: #92bbaa;
+      }
+      .config p {
+        margin: 6px 0 12px;
+      }
+      #configDialog {
+        width: 390px;
+        padding: 22px;
+      }
+      #configDialog p {
+        margin: 8px 0 13px;
+      }
+      .noModes #mode,
+      .noModes #tm,
+      .noModes #fm,
+      .noModes #lore,
+      .noModes #modeWrap,
+      .noModes #tmWrap,
+      .noModes #fmWrap,
+      .noModes .row .rowmode {
+        display: none;
+      }
+      .noModes .row {
+        grid-template-columns: 47px minmax(100px, 1fr) 32% 65px 30px;
+      }
+      .noModes #roleWrap,
+      .noModes #trWrap {
+        grid-column: 1/-1;
+      }
+      .noModes .cols.three {
+        grid-template-columns: 1fr 1fr;
+      }
+      #modeNote {
+        flex: 1;
+      }
+      #cfgError {
+        min-height: 1em;
+      }
+      #roleWrap {
+        min-width: 0;
+      }
+      #modeNote,
+      #example {
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 660px) {
+        .cfgrow {
+          grid-template-columns: 1fr auto;
+        }
+        .cfgrow .pills {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+        .cfgrow button {
+          padding: 8px;
+        }
+        .noModes .row {
+          grid-template-columns: 40px 1fr 1fr 34px;
+        }
+        .noModes .row label:nth-last-of-type(2) {
+          grid-column: 2/4;
+        }
+        .noModes .cols.three {
+          grid-template-columns: 1fr;
+        }
+        .row select {
+          font-size: 12px;
+        }
+        #modeNote {
+          flex-basis: 100%;
+        }
+        #toast {
+          width: 90%;
+          text-align: center;
+        }
+        #configDialog {
+          padding: 15px;
+        }
+        #configDialog input {
+          font-size: 16px;
+        }
+        .row label:last-of-type input {
+          min-width: 30px;
+        }
+        .bar h1 {
+          font-size: 23px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <b>◩ &nbsp;SceneKit &nbsp; / &nbsp; k7m.kr</b>
+        <small>오프라인 편집 · v5.0</small>
+      </div>
+    </header>
+    <main>
+      <div class="bar">
+        <div>
+          <h1>작품별 장면 편집기</h1>
+          <p>Cloudflare R2용 · 작품별로 새 파일과 바뀐 그림만 골라냅니다.</p>
+        </div>
+        <div class="chips">
+          <button id="save">전체 작업 저장</button>
+          <label class="file">
+            작업 불러오기
+            <input type="file" id="load" accept=".sk2,.sk3,.sk5" />
+          </label>
+        </div>
+      </div>
+      <section class="workbox">
+        <div class="bar">
+          <h2>현재 작품</h2>
+          <select id="work" aria-label="현재 작품"></select>
+          <code id="baseurl"></code>
+          <div class="chips min">
+            <button id="rename">코드 변경</button>
+            <button id="remove">작품 제외</button>
+          </div>
+        </div>
+        <div class="bar">
+          <input id="newcode" autocomplete="off" maxlength="8" placeholder="예) b" aria-label="새 작품 코드" />
+          <button id="newwork" class="go">＋ 작품 추가</button>
+          <small>코드는 소문자와 숫자 1~8자입니다. 첫 작품은 a로 시작합니다.</small>
+        </div>
+        <div id="allstats"></div>
+        <p id="projectnote" role="status"></p>
+        <label>
+          <input id="legacy" type="checkbox" />
+          이 작품에만 이전 버전의 코드 없는 주소도 연결 (Pages 전용)
+        </label>
+      </section>
+      <details id="how">
+        <summary>처음 사용하기 · 파일 분류와 배포 순서</summary>
+        <ol>
+          <li>
+            첫 작품에는 a를 사용하거나 ‘코드 변경’으로 원하는 값을 정하세요. 다음 작품은 새 코드를 입력하고
+            ‘작품 추가’를 누릅니다. 작품 선택 목록에서 작업을 전환하세요. 주소가 달라지므로 공개한 코드와 번호는
+            바꾸거나 다른 작품에 재사용하지 마세요.
+          </li>
+          <li>
+            기존 작업을 이어가려면 최신 .sk5 파일을 여세요. R2에서는 다른 작품을 불러올 필요 없이 새 코드로
+            시작할 수도 있습니다. 이전 .sk3은 전체 작업으로 복원됩니다. .sk2 파일은 현재 작품에만 가져옵니다.
+            기존 채팅에서 /gt15.webp처럼 코드 없이 사용 중이었다면 이 기능은 Pages에만 적용됩니다. R2로 옮길
+            때는 주소에 작품 코드를 넣으세요.
+          </li>
+          <li>
+            모드가 없으면 바로 그림을 추가하세요. 모드를 추가하면 모든 주소의 파일명 앞에 모드 코드가 붙습니다.
+            ‘공용’은 모든 모드에서 쓸 그림입니다. 모드가 있는 동안 일반 상태도 따로 쓰려면 ‘일상’ 등으로 함께
+            등록하세요.
+          </li>
+          <li>
+            작품마다 이름과 영문 한 글자를 편집할 수 있습니다. 각 목록 안에서 이름과 코드는 고유해야 합니다. 🅄
+            탑과 바텀을 구분하고, 기본은 어떤 조건에도 맞는 그림에만 쓰세요. 분기를 삭제하려면 배정한 그림을
+            먼저 옮기세요. 주소를 바꾸면 기존 채팅 링크가 달라질 수 있습니다.
+          </li>
+          <li>
+            파일명에서 확장자와 앞쪽 일련번호를 뺀 장면명이 같으면 같은 번호로 묶습니다. 예를 들어
+            ‘01_미소.png’와 ‘27_미소.jpg’는 같은 장면입니다. 다른 이름도 번호를 같게 지정하면 합쳐집니다. 한
+            번호의 이름을 바꾸면 그 번호 전체에 적용됩니다. 한 그림을 분리할 땐 새 번호부터 입력하세요.
+          </li>
+          <li>
+            첫 번째 조건의 그림 중 평상시에도 쓸 수 있는 중립 장면을 지정하세요. 공용 중립 그림 한 장으로도
+            충분합니다. 같은 옷이나 배경이 맞지 않으면 각각 지정하세요. 표에 있는 번호에 한해 누락 조합을
+            대체합니다.
+          </li>
+          <li>
+            전체 작업 파일(.sk5)은 모든 작품의 원본을 포함하는 개인용 파일입니다. 창을 닫기 전에 저장하세요.
+            PC에 따로 보관하세요. 작업 파일은 업로드하지 마세요. 배포 후 번호를 재사용하면 이전 채팅에서도 다른
+            그림이 보일 수 있습니다.
+          </li>
+          <li>
+            처음 한 번
+            <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare</a>
+            에서 k7m.kr을 같은 계정에 등록하고, R2를 활성화한 뒤 Standard 버킷을 만드세요. 버킷의 Settings →
+            Custom Domains → Add에서 k7m.kr을 연결합니다. R2는 무료 한도 초과 시 과금됩니다.
+          </li>
+          <li>
+            기존에 Pages를 사용했다면 먼저 유지할 작품마다 아래의 ‘작품 전체’를 선택해 내보내고 R2로 옮기세요.
+            그다음 기존 연결과 DNS 충돌을 확인하고 도메인을 전환하세요. R2에서는 주소마다 WebP 파일이 하나씩
+            필요합니다. Pages용 ZIP과 _redirects는 사용하지 않습니다.
+          </li>
+          <li>
+            ‘R2 내보내기’에서 현재 작품의 ZIP을 만들고 PC에서 새 빈 폴더에 압축을 풀어 주세요. R2 버킷에서 작품
+            코드와 같은 이름의 폴더 하나를 만들고 그 안에 WebP 파일들만 올립니다. a/a/처럼 폴더가 두 번 생기지
+            않도록 주의하세요.
+          </li>
+          <li>
+            업로드 완료 후 편집기에서 기준을 기록하고 내려받은 최신 .sk5 파일을 보관하세요. 다음에는 이 파일에서
+            작업 후 ‘변경분’을 선택하면 됩니다. 로컬 파일과 기록을 비교하며 R2 계정이나 업로드 현황에는 접근하지
+            않습니다. 기록이 확실하지 않다면 작품 전체를 내보내세요.
+          </li>
+          <li>
+            특정 그림만 바꿀 때는 해당 행의 파일명을 눌러 새 사진을 고르세요. 수정한 주소가 이전 그림을 계속
+            표시하면 Cloudflare 캐시를 해당 주소별로 삭제하세요. 파일명이나 작품 코드를 바꿔도 과거 URL은 자동
+            삭제되지 않습니다.
+          </li>
+          <li>
+            프롬프트는 해당 작품 메인에 한 번만 넣고, 모드별 한 줄은 기존 로어북에 각각 추가하세요. 모드 이름이
+            대화에 등장했다는 이유만으로 바뀌지 않도록 현재 모드 상태를 유지합니다. 비공개 대화에서 모드 변경 및
+            🅄 역할 전환을 확인하세요.
+          </li>
+        </ol>
+        <p>
+          텍스트 모델이 올바른 형식을 출력해도 현재 역할을 잘못 고르면 다른 그림이 표시될 수 있습니다. 외부
+          URL은 공개 주소입니다. 접근 권한이나 성인 인증을 대신할 수 없습니다. 공개와 이용이 허용된 정지 그림만
+          사용하세요.
+        </p>
+      </details>
+      <section class="config">
+        <div class="bar">
+          <h2>작품별 분기 설정</h2>
+          <code id="example"></code>
+        </div>
+        <p class="mini">
+          항목을 누르면 이름과 코드를 고칠 수 있습니다. 코드는 영문 한 글자로 입력하세요. 대문자는 소문자로
+          저장됩니다.
+        </p>
+        <div class="cfgrow">
+          <b>모드</b>
+          <div class="pills" id="mList"></div>
+          <button id="addMode">＋ 모드</button>
+        </div>
+        <div class="cfgrow">
+          <b>그림 조건</b>
+          <div class="pills" id="rList"></div>
+          <button id="addRole">＋ 조건</button>
+        </div>
+        <div class="bar">
+          <p id="modeNote"></p>
+          <button id="preset">군인 g · 야구부 y 추가</button>
+        </div>
+      </section>
+      <dialog id="configDialog">
+        <form id="configForm">
+          <h2 id="dialogTitle"></h2>
+          <p id="cfgInfo"></p>
+          <label>
+            이름
+            <input id="entryName" maxlength="48" required autocomplete="off" placeholder="예) 일상" />
+          </label>
+          <label>
+            영문 코드
+            <input
+              id="entryCode"
+              required
+              maxlength="1"
+              pattern="[a-zA-Z]"
+              autocapitalize="none"
+              autocomplete="off"
+              placeholder="예) d"
+            />
+          </label>
+          <p class="warn" id="cfgError" role="status"></p>
+          <div class="bar">
+            <button id="erase" type="button" class="warn">삭제</button>
+            <div class="chips">
+              <button type="button" id="dismiss">취소</button>
+              <button class="go" type="submit">적용</button>
+            </div>
+          </div>
+        </form>
+      </dialog>
+      <div class="grid">
+        <div>
+          <section>
+            <div class="bar">
+              <h2>01 &nbsp;조건별로 그림 추가</h2>
+              <b id="stats">0장</b>
+            </div>
+            <p class="mini">같은 조건의 그림을 한꺼번에 추가하세요. 모드가 없는 작품은 조건만 고르면 됩니다.</p>
+            <div class="cols">
+              <label>
+                그림에 맞는 모드
+                <select id="mode"></select>
+              </label>
+              <label>
+                그림 조건
+                <select id="role"></select>
+              </label>
+            </div>
+            <label class="drop" id="drop">
+              <b id="pick">＋ 이미지 묶음 추가</b>
+              <small>PNG · JPG · WebP 정지 파일 / 여기로 끌어다 놓기</small>
+              <input id="files" type="file" multiple accept="image/png,image/jpeg,image/webp" />
+            </label>
+            <p id="info" class="hint"></p>
+            <div class="line"></div>
+            <div class="bar">
+              <h2>02 &nbsp;장면과 배정 확인</h2>
+              <div class="pills" id="counts"></div>
+            </div>
+            <p class="mini">같은 장면은 번호를 맞추세요. 🔎 그림을 누르면 확대됩니다.</p>
+            <div class="cols three">
+              <label>
+                장면명·번호·파일명
+                <input type="search" id="find" placeholder="예) 미소" />
+              </label>
+              <label>
+                모드 필터
+                <select id="fm"></select>
+              </label>
+              <label>
+                🅄 필터
+                <select id="fr"></select>
+              </label>
+            </div>
+            <div id="rows"></div>
+            <div id="issues" class="hint" role="alert"></div>
+          </section>
+          <section>
+            <h2>03 &nbsp;중립 그림과 변환 설정</h2>
+            <p class="mini">사용할 수 있는 그림이 없을 때 대신 표시할 기본 그림을 선택하세요.</p>
+            <div id="neutralList" class="cols"></div>
+            <div class="bar">
+              <label style="flex: 1">
+                긴 변 크기
+                <select id="size">
+                  <option value="1600">최대 1,600px</option>
+                  <option value="1280">최대 1,280px</option>
+                  <option value="1920">최대 1,920px</option>
+                  <option value="0">원본 크기</option>
+                </select>
+              </label>
+              <label style="flex: 1">
+                WebP 품질
+                <select id="quality">
+                  <option value="0.90">90%</option>
+                  <option value="0.94">94%</option>
+                  <option value="0.84">84%</option>
+                </select>
+              </label>
+            </div>
+            <div class="inset">
+              <b id="audit">조합 점검</b>
+              <p id="coverage"></p>
+            </div>
+          </section>
+          <section id="rbox">
+            <div class="bar">
+              <h2>04 &nbsp;R2 내보내기</h2>
+              <code id="folder"></code>
+            </div>
+            <p class="mini">
+              현재 작품만 처리합니다. 압축을 풀고 해당 폴더에 WebP 파일만 올리세요. R2에 연결한 공개 주소는
+              누구나 열 수 있습니다.
+            </p>
+            <div class="inset">
+              <b id="record"></b>
+              <p id="explain"></p>
+            </div>
+            <div class="cols">
+              <button id="diff" class="go">변경분 ZIP 저장</button>
+              <button id="full">작품 전체 ZIP 저장</button>
+            </div>
+            <progress id="rprog" hidden></progress>
+            <div id="report" role="status"></div>
+            <div id="pending" hidden>
+              <p class="hint" id="instruction"></p>
+              <button id="commit" class="wide go">업로드 완료 기록 + 작업 저장</button>
+              <button id="cancelR" class="wide">아직 업로드하지 않음 · 취소</button>
+            </div>
+            <details id="removed" hidden>
+              <summary id="removedTitle"></summary>
+              <p>
+                이전 기록에만 있는 주소입니다. R2에서는 삭제되지 않았습니다. 지난 대화에 필요할 수 있으니 직접
+                확인하세요.
+              </p>
+              <textarea readonly rows="4" id="unused"></textarea>
+            </details>
+            <p class="mini">
+              작업 파일은 비공개로 보관하세요. 이미지 교체는 위 목록에서 원본 파일명을 누르세요.
+            </p>
+          </section>
+          <details>
+            <summary>기존 Cloudflare Pages용 전체 배포</summary>
+            <p id="channel" class="hint"></p>
+            <p>
+              Pages 전용입니다. 목록에 없는 작품은 새 배포에서 빠집니다. R2 업로드에는 위 04번을 사용하세요.
+            </p>
+            <button id="zip" class="wide">Pages 전체 ZIP 저장</button>
+            <progress id="progress" hidden></progress>
+            <div id="status" role="status"></div>
+          </details>
+        </div>
+        <aside>
+          <section>
+            <h2>조합 미리보기</h2>
+            <p class="mini">현재 작업표에서 실제 연결되는 그림을 확인하세요.</p>
+            <div class="cols">
+              <label>
+                현재 모드
+                <select id="tm"></select>
+              </label>
+              <label>
+                현재 그림 조건
+                <select id="tr"></select>
+              </label>
+            </div>
+            <label>
+              장면
+              <select id="scene"></select>
+            </label>
+            <div class="inset" id="preview"></div>
+            <div class="bar">
+              <code id="sample"></code>
+              <button id="ct">문법 복사</button>
+            </div>
+            <p id="resolution"></p>
+          </section>
+          <section>
+            <div class="bar">
+              <h2>메인 프롬프트</h2>
+              <span id="count"></span>
+            </div>
+            <p class="mini">UTF-16 · 공백 및 줄바꿈 포함 / 한 모드에만 있는 번호는 따로 묶습니다.</p>
+            <textarea id="out" rows="13" readonly></textarea>
+            <div class="bar">
+              <small>장면 이름은 짧고 구체적으로</small>
+              <button id="copy" class="go">메인 복사</button>
+            </div>
+            <div id="lore">
+              <div class="line"></div>
+              <h2>조건부 로어북</h2>
+              <p class="mini">해당 모드 로어북에 한 줄씩 추가하세요.</p>
+              <div id="books"></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <details>
+        <summary>Windows 구성 요소 라이선스</summary>
+        <pre style="white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px">
+Go
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+golang.org/x/sys
+Copyright (c) 2009 The Go Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+go-webview2
+MIT License
+
+Copyright (c) 2020 John Chadwick
+Some portions Copyright (c) 2017 Serge Zaitsev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+go-winloader
+# ISC License
+
+Copyright © 2021, John Chadwick &lt;john@jchw.io&gt;
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+WebView2 Loader SDK
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * The name of Microsoft Corporation, or the names of its contributors 
+may not be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+      </details>
+    </main>
+    <dialog id="viewer">
+      <img id="large" alt="확대 미리보기" />
+      <div class="bar">
+        <small id="caption"></small>
+        <button id="close">닫기</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        v = (id) => $(id).value,
+        el = (tag, t) => {
+          let e = document.createElement(tag);
+          if (t != null) e.textContent = t;
+          return e;
+        };
+      let timer,
+        thumbQ = [],
+        running = false;
+      function toast(t) {
+        $("toast").textContent = t;
+        clearTimeout(timer);
+        timer = setTimeout(() => ($("toast").textContent = ""), 3500);
+      }
+      function zoom(item) {
+        $("large").src = item.url;
+        $("caption").textContent = item.file.name;
+        $("viewer").showModal();
+      }
+      $("close").onclick = () => $("viewer").close();
+      function pic(item, wide = false) {
+        const btn = el("button");
+        if (!item) {
+          btn.textContent = "–";
+          btn.disabled = true;
+          return btn;
+        }
+        btn.title = item.file.name;
+        btn.onclick = () => zoom(item);
+        let img = el("img");
+        img.alt = item.file.name;
+        btn.append(img);
+        if (item.thumb) img.src = item.thumb;
+        else {
+          thumbQ.push([img, item]);
+          pump();
+        }
+        if (wide) btn.append(item.file.name);
+        return btn;
+      }
+      async function pump() {
+        if (running) return;
+        running = true;
+        while (thumbQ.length) {
+          let [img, it] = thumbQ.shift();
+          try {
+            if (!it.thumb) {
+              let im = await createImageBitmap(it.file),
+                c = el("canvas"),
+                k = Math.min(1, 140 / Math.max(im.width, im.height));
+              c.width = Math.max(1, Math.round(im.width * k));
+              c.height = Math.max(1, Math.round(im.height * k));
+              c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+              im.close();
+              it.thumb = c.toDataURL("image/webp", 0.8);
+            }
+            img.src = it.thumb;
+          } catch {
+            img.alt = "오류";
+          }
+        }
+        running = false;
+      }
+      async function copy(s) {
+        if (!s) return;
+        if (window.SceneNative) {
+          SceneNative.copy(s);
+          return toast("복사했습니다.");
+        }
+        try {
+          await navigator.clipboard.writeText(s);
+          toast("복사했습니다.");
+        } catch {
+          let a = el("textarea");
+          a.value = s;
+          document.body.append(a);
+          a.select();
+          let ok = document.execCommand("copy");
+          a.remove();
+          if (ok) toast("복사했습니다.");
+          else prompt("직접 복사하세요.", s);
+        }
+      }
+      let saving = false,
+        notifySave;
+      window.sceneSaveReady = (state) => {
+        if (notifySave) notifySave(state);
+      };
+      async function nativeDownload(name, blob) {
+        if (saving) {
+          toast("저장을 마친 후 다시 시도하세요.");
+          return false;
+        }
+        saving = true;
+        try {
+          const ready = new Promise((resolve) => (notifySave = resolve));
+          SceneNative.choose(name);
+          if (!(await ready)) {
+            toast("저장을 취소했거나 저장 위치를 열 수 없습니다.");
+            return false;
+          }
+          for (let start = 0; start < blob.size; start += 196608) {
+            let data = new Uint8Array(await blob.slice(start, start + 196608).arrayBuffer()),
+              str = "";
+            for (let i = 0; i < data.length; i += 16384)
+              str += String.fromCharCode(...data.subarray(i, i + 16384));
+            if (!SceneNative.write(btoa(str))) throw Error();
+          }
+          if (!SceneNative.finish()) throw Error();
+          return true;
+        } catch {
+          SceneNative.finish();
+          toast("저장 실패 · 기기 저장공간을 확인하세요.");
+          return false;
+        } finally {
+          saving = false;
+          notifySave = null;
+        }
+      }
+
+      async function download(name, blob) {
+        if (window.SceneNative) return nativeDownload(name, blob);
+        let a = el("a");
+        a.download = name;
+        a.href = URL.createObjectURL(blob);
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        return true;
+      }
+      const enc = new TextEncoder(),
+        crcTable = Array.from({ length: 256 }, (_, i) => {
+          let n = i;
+          for (let j = 0; j < 8; j++) n = (n >>> 1) ^ (n & 1 ? 0xedb88320 : 0);
+          return n >>> 0;
+        });
+      function crc(data) {
+        let c = 0xffffffff;
+        for (let j = 0; j < data.length; j++) c = (c >>> 8) ^ crcTable[(c ^ data[j]) & 255];
+        return ~c >>> 0;
+      }
+      function pack(entries) {
+        if (entries.size > 65535) throw Error("ZIP 파일 수 초과");
+        let local = [],
+          central = [],
+          offset = 0,
+          total = 0;
+        const pieces = new Map();
+        function head(n) {
+          let a = new Uint8Array(n),
+            d = new DataView(a.buffer);
+          return [a, (pos, val) => d.setUint16(pos, val, true), (pos, val) => d.setUint32(pos, val, true)];
+        }
+        for (let [name, bytes] of entries) {
+          let file = enc.encode(name),
+            data = typeof bytes === "string" ? enc.encode(bytes) : bytes,
+            len = data.length;
+          if (!pieces.has(data)) pieces.set(data, { sum: crc(data), part: new Blob([data]) });
+          const { sum: c, part } = pieces.get(data);
+          let [a, w, l] = head(30);
+          l(0, 0x04034b50);
+          w(4, 20);
+          w(12, 0x5821);
+          l(14, c);
+          l(18, len);
+          l(22, len);
+          w(26, file.length);
+          local.push(a, file, part);
+          let [b, w2, l2] = head(46);
+          l2(0, 0x02014b50);
+          w2(4, 20);
+          b.set(a.subarray(4, 30), 6);
+          l2(42, offset);
+          central.push(b, file);
+          total += 46 + file.length;
+          offset += 30 + file.length + len;
+          if (offset + total + 22 >= 0xffffffff)
+            throw Error("ZIP 용량 한도 초과. 이미지 크기나 품질을 낮추세요.");
+        }
+        let [z, w, l] = head(22);
+        l(0, 0x06054b50);
+        w(8, entries.size);
+        w(10, entries.size);
+        l(12, total);
+        l(16, offset);
+        return new Blob([...local, ...central, z], { type: "application/zip" });
+      }
+      async function encode(it, settings) {
+        let im = await createImageBitmap(it.file),
+          c = el("canvas");
+        try {
+          let k = Math.min(1, (+settings[3] || Infinity) / Math.max(im.width, im.height));
+          c.width = Math.max(1, Math.round(im.width * k));
+          c.height = Math.max(1, Math.round(im.height * k));
+          let ctx = c.getContext("2d");
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(im, 0, 0, c.width, c.height);
+          let blob = await new Promise((resolve) => c.toBlob(resolve, "image/webp", +settings[2]));
+          if (!blob || blob.type !== "image/webp")
+            throw Error("WebP 변환이 지원되지 않습니다. PC Chrome 또는 Edge에서 열어 주세요.");
+          if (blob.size > 25 * 1024 ** 2) throw Error("25 MiB를 넘었습니다. 긴 변 크기를 낮춰 주세요.");
+          return new Uint8Array(await blob.arrayBuffer());
+        } finally {
+          im.close();
+          c.width = c.height = 1;
+        }
+      }
+      const common = "*",
+        alpha = (k) => typeof k === "string" && /^[a-z]$/.test(k),
+        prefix = (x) => (x === common ? "" : x);
+      const base = (c) => Object.keys(c.r)[0],
+        axes = (c) => (Object.keys(c.m).length ? Object.keys(c.m) : [common]),
+        combos = (c) => axes(c).length * Object.keys(c.r).length;
+      function defaults() {
+        return {
+          m: {},
+          r: { n: "기본", s: "성적 · 🄲 혼자", t: "성적 · BL 🅄 탑", b: "성적 · BL 🅄 바텀", f: "성적 · 🅄 여성" },
+          neutral: {},
+          shared: "",
+          members: [],
+        };
+      }
+      function migrateConfig(s) {
+        return {
+          m: { g: "군인", y: "야구부" },
+          r: { n: "기본", f: "여성", m: "남성 공용", t: "남성 🅄 탑", b: "남성 🅄 바텀" },
+          neutral: { g: s[0], y: s[1] },
+          shared: "m",
+          members: ["t", "b"],
+        };
+      }
+      function validateCfg(c) {
+        for (const d of [c.m, c.r]) {
+          if (
+            !d ||
+            typeof d !== "object" ||
+            Array.isArray(d) ||
+            Object.entries(d).some(
+              ([k, t]) => !alpha(k) || typeof t !== "string" || !t.trim() || t.length > 48 || /[\r\n]/.test(t),
+            ) ||
+            new Set(Object.values(d)).size !== Object.keys(d).length
+          )
+            throw Error();
+        }
+        if (
+          !base(c) ||
+          !Array.isArray(c.members) ||
+          c.members.some((k) => !alpha(k) || !Object.hasOwn(c.r, k)) ||
+          (c.shared !== "" && (!alpha(c.shared) || !Object.hasOwn(c.r, c.shared)))
+        )
+          throw Error();
+        const neutral = {};
+        for (const x of axes(c)) neutral[x] = String(c.neutral[x] || "");
+        return { r: c.r, m: c.m, neutral, shared: c.shared, members: c.members };
+      }
+      let items = [],
+        map = new Map(),
+        nums = [],
+        errors = [],
+        busy = false,
+        cfg = defaults(),
+        modes = {},
+        roles = {};
+      let snapshots = new Map(),
+        waiting = new Map();
+      let code = "a",
+        shelf = new Map(),
+        legacy = "",
+        dirty = false;
+      const validCode = (k) => typeof k === "string" && /^[a-z0-9]{1,8}$/.test(k);
+      const fields = ["quality", "size"];
+      const blank = () => ({ list: [], settings: ["", "", "0.90", "1600"], cfg: defaults() });
+      shelf.set(code, { ...blank(), list: items, cfg });
+      const sort = new Intl.Collator("ko", { numeric: true }),
+        order = () =>
+          items.sort((a, b) => a.id - b.id || a.mode.localeCompare(b.mode) || a.role.localeCompare(b.role));
+      function options(e, d, first) {
+        e.replaceChildren();
+        if (first) e.add(new Option(first, ""));
+        for (let [k, t] of Object.entries(d)) e.add(new Option(t, k));
+      }
+      const hasMode = () => !!Object.keys(cfg.m).length;
+      for (const k of ["mode", "tm", "fm", "role", "tr"]) $(k).parentNode.id = k + "Wrap";
+      function configure() {
+        let on = hasMode();
+        modes = { "*": on ? "모드 공용" : "모드 없음", ...cfg.m };
+        roles = cfg.r;
+        document.body.classList.toggle("noModes", !on);
+        options($("mode"), modes, on ? "모드 선택" : "");
+        options($("role"), roles, "조건 선택");
+        options($("fm"), modes, "전체");
+        options($("fr"), roles, "전체");
+        options($("tm"), on ? cfg.m : modes);
+        options($("tr"), roles);
+        $("preset").hidden = on;
+        $("modeNote").textContent = on
+          ? "모드별 전용 그림과 모든 모드에 쓰는 공용 그림을 구분합니다."
+          : "모드 없이 사용 중입니다. 필요할 때만 모드를 추가하세요.";
+        $("resolution").textContent =
+          "지정 조건 → " +
+          (cfg.shared ? "남성 공용(해당 시) → " : "") +
+          roles[base(cfg)] +
+          " → 중립 그림. " +
+          (on ? "각 단계에서 해당 모드를 먼저 찾고 그다음 공용을 찾습니다." : "");
+        $("example").textContent = link(axes(cfg)[0], base(cfg), 10);
+        for (let kind of ["m", "r"]) {
+          let box = $(kind + "List");
+          box.replaceChildren();
+          for (let [k, t] of Object.entries(cfg[kind])) {
+            const btn = el("button");
+            btn.append(el("i", k), t);
+            btn.onclick = () => openEntry(kind, k);
+            box.append(btn);
+          }
+          if (!box.childElementCount) box.append(el("small", "사용 안 함"));
+        }
+        $("neutralList").replaceChildren();
+        $("books").replaceChildren();
+        for (let x of axes(cfg)) {
+          const sel = el("select");
+          sel.id = "neutral_" + x;
+          sel.onchange = () => {
+            cfg.neutral[x] = sel.value;
+            dirty = true;
+            refresh();
+          };
+          $("neutralList").append(field((on ? modes[x] + " " : "") + "중립 그림", sel));
+          if (on) {
+            let s = modes[x] + " 모드가 활성일 때 파일명 첫 글자=" + x + ". 조건과 장면번호는 메인 규칙 적용.";
+            let area = el("div"),
+              btn = el("button", "복사");
+            area.className = "bar";
+            btn.onclick = () => copy(s);
+            area.append(el("b", modes[x] + " · " + s.length + "자"), btn);
+            $("books").append(area, el("p", s));
+            $("books").lastChild.style.margin = "6px 0 14px";
+          }
+        }
+        pick();
+      }
+      let editKind = "",
+        editing = "";
+      function openEntry(kind, k = "") {
+        editKind = kind;
+        editing = k;
+        $("dialogTitle").textContent = (kind === "m" ? "모드" : "그림 조건") + (k ? " 수정" : " 추가");
+        $("cfgInfo").textContent =
+          kind === "r" && k === base(cfg)
+            ? "모든 조건에 호환되는 기본 분기입니다. 이름과 코드를 변경할 수 있습니다."
+            : "코드를 변경하면 해당 그림과 프롬프트가 함께 바뀝니다.";
+        $("entryName").value = cfg[kind][k] || "";
+        $("entryCode").value = k;
+        $("cfgError").textContent = "";
+        $("erase").hidden = !k || (kind === "r" && k === base(cfg));
+        $("configDialog").showModal();
+        $("entryName").focus();
+      }
+      $("addMode").onclick = () => openEntry("m");
+      $("addRole").onclick = () => openEntry("r");
+      $("dismiss").onclick = () => $("configDialog").close();
+      function applyConfig() {
+        waiting.delete(code);
+        dirty = true;
+        $("find").value = "";
+        $("configDialog").close();
+        configure();
+        draw();
+        $("info").textContent = "현재 작품의 분기 설정을 적용했습니다. 새 프롬프트와 파일 주소를 확인하세요.";
+      }
+      function permitChange() {
+        return (
+          (!snapshots.has(code) && !waiting.has(code)) ||
+          confirm(
+            "경로가 달라질 수 있습니다. 기존 R2 파일은 그대로 남고, 대기 중인 업로드 기록은 취소됩니다. 계속할까요?",
+          )
+        );
+      }
+      $("preset").onclick = () => {
+        if (hasMode() || !permitChange()) return;
+        cfg.m = { g: "군인", y: "야구부" };
+        cfg.neutral = { g: cfg.neutral["*"] || "", y: cfg.neutral["*"] || "" };
+        applyConfig();
+      };
+      $("configForm").onsubmit = (e) => {
+        e.preventDefault();
+        let k = v("entryCode").trim().toLowerCase(),
+          name = v("entryName").trim(),
+          d = cfg[editKind],
+          err = $("cfgError");
+        if (!alpha(k) || !name) return (err.textContent = "이름과 영문 한 글자를 입력하세요.");
+        if (editing !== k && Object.hasOwn(d, k))
+          return (err.textContent = "해당 목록에 이미 있는 코드입니다.");
+        if (Object.entries(d).some(([id, t]) => id !== editing && norm(t) === norm(name)))
+          return (err.textContent = "다른 이름을 입력하세요.");
+        if ((editing !== k || waiting.has(code)) && !permitChange()) return;
+        if (editing) {
+          cfg[editKind] = Object.fromEntries(
+            Object.entries(d).map(([id, t]) => (id === editing ? [k, name] : [id, t])),
+          );
+          let prop = editKind === "m" ? "mode" : "role";
+          items.forEach((i) => {
+            if (i[prop] === editing) i[prop] = k;
+          });
+          if (editKind === "m" && editing !== k) {
+            cfg.neutral[k] = cfg.neutral[editing] || "";
+            delete cfg.neutral[editing];
+          }
+          if (editKind === "r") {
+            if (cfg.shared === editing) cfg.shared = k;
+            cfg.members = cfg.members.map((id) => (id === editing ? k : id));
+          }
+        } else {
+          if (editKind === "m") cfg.neutral[k] = cfg.neutral["*"] || "";
+          d[k] = name;
+        }
+        applyConfig();
+      };
+      $("erase").onclick = () => {
+        if (!editing || (editKind === "r" && editing === base(cfg))) return;
+        if (items.some((i) => i[editKind === "m" ? "mode" : "role"] === editing))
+          return ($("cfgError").textContent = "사용 중인 분기입니다. 해당 그림을 다른 분기로 먼저 옮기세요.");
+        if (!confirm("이 항목을 삭제할까요? 업로드한 그림은 삭제되지 않습니다.")) return;
+        delete cfg[editKind][editing];
+        if (editKind === "m") {
+          if (!hasMode()) cfg.neutral["*"] = cfg.neutral[editing] || "";
+          delete cfg.neutral[editing];
+        } else {
+          if (cfg.shared === editing) cfg.shared = "";
+          cfg.members = cfg.members.filter((k) => k !== editing);
+        }
+        applyConfig();
+      };
+      const slug = (t) =>
+          t
+            .normalize("NFC")
+            .replace(/\.[^.]+$/, "")
+            .replace(/^\d+[\s._-]+(?=.)/, "")
+            .trim(),
+        norm = (t) => t.normalize("NFC").trim().toLowerCase();
+      const key = (i) => i.mode + i.role + i.id,
+        link = (x, r, n) => "![](https://k7m.kr/" + code + "/" + prefix(x) + r + n + ".webp)";
+      function pick() {
+        let m = modes[v("mode")],
+          r = roles[v("role")];
+        $("pick").textContent = m && r ? "＋ " + m + " · " + r + " 추가" : "＋ 이미지 묶음 추가";
+      }
+      $("mode").onchange = $("role").onchange = pick;
+      function add(files) {
+        if (!files.length || busy) return;
+        let mode = v("mode"),
+          role = v("role");
+        if (!mode || !role)
+          return toast(hasMode() ? "모드와 그림 조건을 선택하세요." : "그림 조건을 선택하세요.");
+        let list = [...files].sort((a, b) => sort.compare(a.name, b.name));
+        if (list.some((f) => !/\.(png|webp|jpe?g)$/i.test(f.name)))
+          return alert("정지 PNG, JPG, WebP만 선택하세요.");
+        if (items.length + list.length > 980) return alert("한 프로젝트에서 최대 980장까지 지원합니다.");
+        let ids = new Map(items.map((i) => [norm(i.label), i.id])),
+          next = Math.max(9, ...items.map((i) => i.id)) + 1,
+          added = [];
+        for (let file of list) {
+          let label = slug(file.name),
+            k = norm(label);
+          if (!ids.has(k)) ids.set(k, next++);
+          if (next > 200)
+            return alert(
+              "장면 번호는 10~199까지입니다. 같은 장면의 파일명을 먼저 맞추거나 번호를 합쳐 주세요.",
+            );
+          let id = ids.get(k);
+          added.push({ file, id, label: items.find((i) => i.id === id)?.label ?? label, mode, role });
+        }
+        dirty = true;
+        added.forEach((i) => {
+          i.url = URL.createObjectURL(i.file);
+          items.push(i);
+        });
+        $("find").value = $("fm").value = $("fr").value = "";
+        $("info").textContent =
+          modes[mode] + " · " + roles[role] + " " + added.length + "장 추가. 분류가 맞는지 확인하세요.";
+        $("mode").value = hasMode() ? "" : "*";
+        $("role").value = "";
+        pick();
+        draw();
+      }
+      $("files").onchange = (e) => {
+        add(e.target.files);
+        e.target.value = "";
+      };
+      $("drop").onclick = (e) => {
+        if (!v("mode") || !v("role")) {
+          e.preventDefault();
+          toast(hasMode() ? "모드와 그림 조건을 선택하세요." : "그림 조건을 선택하세요.");
+        }
+      };
+      $("drop").ondragover = (e) => {
+        e.preventDefault();
+        $("drop").classList.add("over");
+      };
+      $("drop").ondragleave = () => $("drop").classList.remove("over");
+      $("drop").ondrop = (e) => {
+        e.preventDefault();
+        $("drop").classList.remove("over");
+        add(e.dataTransfer.files);
+      };
+      window.ondragover = (e) => e.preventDefault();
+      window.ondrop = (e) => e.preventDefault();
+      function field(title, input) {
+        let t = el("label", title);
+        t.append(input);
+        return t;
+      }
+      function draw() {
+        order();
+        let box = $("rows"),
+          scroll = box.scrollTop;
+        box.replaceChildren();
+        thumbQ = [];
+        for (let i of items) {
+          if (
+            (v("fm") && i.mode !== v("fm")) ||
+            (v("fr") && i.role !== v("fr")) ||
+            !norm(i.id + " " + i.label + " " + i.file.name).includes(norm(v("find")))
+          )
+            continue;
+          let row = el("div"),
+            a = el("div"),
+            name = el("input"),
+            file = el("button", "교체 · " + i.file.name),
+            m = el("select"),
+            r = el("select"),
+            id = el("input"),
+            del = el("button", "×");
+          row.className = "row";
+          file.title = i.file.name;
+          file.className = "change";
+          file.onclick = () => changeImage(i);
+          name.setAttribute("aria-label", "장면명 " + i.id);
+          name.value = i.label;
+          name.onchange = () => {
+            let label = name.value.trim();
+            for (let a of items) if (a.id === i.id) a.label = label;
+            draw();
+          };
+          a.append(name, file);
+          options(m, modes);
+          options(r, roles);
+          m.value = i.mode;
+          r.value = i.role;
+          m.onchange = () => {
+            i.mode = m.value;
+            draw();
+          };
+          r.onchange = () => {
+            i.role = r.value;
+            draw();
+          };
+          id.type = "text";
+          id.inputMode = "numeric";
+          id.value = i.id;
+          id.onchange = () => {
+            let n = Number(id.value);
+            if (!Number.isInteger(n) || n < 10 || n > 199) {
+              id.value = i.id;
+              return toast("10~199 사이 번호를 지정하세요.");
+            }
+            let prev = items.find((x) => x.id === n);
+            if (prev) i.label = prev.label;
+            i.id = n;
+            draw();
+          };
+          del.title = "이 파일 제외";
+          del.onclick = () => {
+            if (!confirm(i.file.name + " 그림을 작업표에서 제외할까요?")) return;
+            dirty = true;
+            URL.revokeObjectURL(i.url);
+            items.splice(items.indexOf(i), 1);
+            draw();
+          };
+          row.append(pic(i), a, field("모드", m), field("그림 조건", r), field("번호", id), del);
+          m.parentNode.className = "rowmode";
+          box.append(row);
+        }
+        box.scrollTop = scroll;
+        refresh();
+      }
+      $("fm").onchange = $("fr").onchange = $("find").oninput = draw;
+      function choices(r, c) {
+        let keys = [r];
+        if (c.shared && c.members.includes(r)) keys.push(c.shared);
+        keys.push(base(c));
+        return [...new Set(keys)];
+      }
+      function find(x, r, n, dict = map, c = cfg) {
+        for (let role of choices(r, c))
+          for (let mode of [x, "*"]) {
+            let file = dict.get(mode + role + n);
+            if (file) return file;
+          }
+      }
+      function resolve(x, r, n, dict = map, c = cfg) {
+        let image = find(x, r, n, dict, c);
+        if (image)
+          return {
+            image,
+            why:
+              image.role === r
+                ? image.mode === x
+                  ? "조건 일치"
+                  : "모드 공용"
+                : image.role === base(c)
+                  ? "기본 조건"
+                  : c.r[image.role],
+          };
+        let fallback = find(x, base(c), c.neutral[x], dict, c);
+        return { image: fallback, why: fallback ? "중립 대체" : "중립 미지정" };
+      }
+      function menu(id, ns, placeholder) {
+        let old = v(id);
+        $(id).replaceChildren();
+        if (placeholder) $(id).add(new Option(placeholder, ""));
+        for (let n of ns) $(id).add(new Option(n + " " + items.find((i) => i.id === n).label, n));
+        if (ns.includes(+old)) $(id).value = old;
+      }
+      function preview() {
+        let x = v("tm"),
+          r = v("tr"),
+          n = v("scene"),
+          p = $("preview");
+        p.replaceChildren();
+        let { image, why } = resolve(x, r, n);
+        $("sample").textContent = n ? link(x, r, n) : "장면 선택 대기";
+        $("ct").disabled = !n;
+        if (!n || !image) {
+          p.append(el("p", n ? "해당 모드의 중립 그림을 선택하세요." : "그림을 추가하면 여기에 표시됩니다."));
+          return;
+        }
+        p.append(
+          pic(image),
+          el(
+            "p",
+            why +
+              " · " +
+              image.id +
+              " " +
+              image.label +
+              "\n" +
+              modes[image.mode] +
+              " / " +
+              roles[image.role] +
+              "\n" +
+              image.file.name,
+          ),
+        );
+      }
+      for (let id of ["tm", "tr", "scene"]) $(id).onchange = preview;
+      $("ct").onclick = () => copy($("sample").textContent);
+      $("copy").onclick = () => copy(v("out"));
+      function promptText() {
+        const m = hasMode(),
+          g = new Map(),
+          letters = Object.entries(cfg.r)
+            .map(([k, v]) => k + "=" + v)
+            .join(", ");
+        let lines = [
+          "매 답변 첫 🄲 대사 직전 별도 줄에 ![](https://k7m.kr/" +
+            code +
+            "/" +
+            (m ? "X" : "") +
+            "Y번호.webp) 1장. " +
+            (m ? "X·" : "") +
+            "Y·장면번호를 공백 없이 결합.",
+        ];
+        if (m)
+          lines.push(
+            "X=현재 모드(" +
+              Object.entries(cfg.m)
+                .map(([k, t]) => k + "=" + t)
+                .join(", ") +
+              "). 명시적 전환까지 유지. 언급·회상만으로 전환하지 않음. 모드 불명 시 이미지 생략.",
+          );
+        lines.push("Y=현재 장면 조건. " + letters + ". 일반·불명확 시 " + base(cfg) + ".");
+        if (/탑|바텀|BL/.test(letters))
+          lines.push(
+            "탑·바텀은 🅄 기준. 현재 행위→명시 설정 순으로 판단. 🄲가 탑이면 남성 🅄는 바텀. 체격·주도권으로 추정하지 않음.",
+          );
+        lines.push("상황 우선, 없으면 표정, 둘 다 없으면 생략.");
+        for (let n of nums) {
+          let group = items.filter((i) => i.id === n),
+            all = group.some((i) => i.mode === "*"),
+            allowed = axes(cfg).filter((x) => all || group.some((i) => i.mode === x));
+          let k = allowed.length === axes(cfg).length ? "" : allowed.join("/") + "만 ";
+          if (!g.has(k)) g.set(k, []);
+          g.get(k).push(n + group[0].label);
+        }
+        for (let [k, arr] of g)
+          for (let j = 0; j < arr.length; j += 10)
+            lines.push((k || (g.size > 1 ? "공통 " : "")) + arr.slice(j, j + 10).join(" "));
+        return lines.join("\n");
+      }
+      function refresh() {
+        $("status").textContent = "";
+        map.clear();
+        errors = [];
+        for (let i of items) {
+          let k = key(i);
+          if (map.has(k))
+            errors.push(
+              "중복 " +
+                i.id +
+                " · " +
+                modes[i.mode] +
+                " / " +
+                roles[i.role] +
+                " · " +
+                map.get(k).file.name +
+                " 및 " +
+                i.file.name,
+            );
+          map.set(k, i);
+          if (!i.label || /[\r\n]/.test(i.label)) errors.push(i.id + "번 장면명을 입력하세요.");
+        }
+        nums = [...new Set(items.map((i) => i.id))].sort((a, b) => a - b);
+        for (let x of axes(cfg)) {
+          const control = "neutral_" + x;
+          menu(
+            control,
+            nums.filter((n) => find(x, base(cfg), n)),
+            "중립 그림 선택",
+          );
+          if (!v(control) && cfg.neutral[x]) $(control).value = cfg.neutral[x];
+          cfg.neutral[x] = v(control);
+          if (items.length && !cfg.neutral[x])
+            errors.push((cfg.m[x] || "이 작품") + " · 기본 조건의 중립 그림이 필요합니다.");
+        }
+        menu("scene", nums);
+        preview();
+        $("stats").textContent = items.length + "장 · " + nums.length + "개 장면";
+        $("counts").replaceChildren(
+          ...Object.entries(modes).map(([k, m]) =>
+            el("span", m + " " + items.filter((i) => i.mode === k).length),
+          ),
+        );
+        $("out").value = promptText();
+        let len = v("out").length;
+        $("count").textContent = len + " / 1,000자";
+        $("count").className = len > 1000 ? "warn" : "";
+        let warnings = [...errors];
+        if (len > 1000) warnings.push("메인 1,000자 초과 · 장면명을 줄여 주세요.");
+        if (new Set(nums.map((n) => norm(items.find((i) => i.id === n).label))).size < nums.length)
+          warnings.push("같은 이름에 번호가 여러 개입니다. 의도한 구분인지 확인하세요.");
+        $("issues").textContent = warnings.join("\n");
+        let count = {};
+        for (let x of axes(cfg))
+          for (let r in roles)
+            for (let n of nums) {
+              let { why } = resolve(x, r, n);
+              count[why] = (count[why] || 0) + 1;
+            }
+        $("audit").textContent =
+          nums.length * combos(cfg) +
+          "개 조합 · " +
+          (errors.length ? "확인 필요" : items.length ? "구성 확인 완료" : "그림 대기");
+        $("coverage").textContent = Object.entries(count)
+          .map(([k, c]) => k + " " + c)
+          .join("  /  ");
+        $("zip").disabled = !!errors.length || !items.length;
+        $("copy").disabled = !items.length || len > 1000 || !!errors.length;
+        syncShelf();
+      }
+      for (let id of fields) $(id).onchange = refresh;
+      function keep() {
+        shelf.set(code, { list: items, settings: ["", "", ...fields.map(v)], cfg });
+      }
+      function inspectProject(project) {
+        let { list, settings } = project,
+          dict = new Map(),
+          ns = new Set(),
+          problems = [];
+        for (let i of list) {
+          if (dict.has(key(i))) problems.push("배정 중복");
+          if (!i.label.trim() || /[\r\n]/.test(i.label)) problems.push("장면명 확인");
+          dict.set(key(i), i);
+          ns.add(i.id);
+        }
+        if (!list.length) problems.push("이미지 없음");
+        else if (
+          axes(project.cfg).some((x) => !find(x, base(project.cfg), project.cfg.neutral[x], dict, project.cfg))
+        )
+          problems.push("중립 그림 미지정");
+        return { dict, ns, problems };
+      }
+      function syncShelf() {
+        keep();
+        let issues = [],
+          total = 0,
+          links = 0;
+        $("work").replaceChildren();
+        for (let [k, pr] of shelf) {
+          let { ns, problems } = inspectProject(pr);
+          total += pr.list.length;
+          links += combos(pr.cfg) * ns.size * (k === legacy ? 2 : 1);
+          if (problems.length) issues.push(k + " · " + problems[0]);
+          $("work").add(
+            new Option("/" + k + "/  ·  " + pr.list.length + "장" + (problems.length ? "  (편집 중)" : ""), k),
+          );
+        }
+        $("work").value = code;
+        $("baseurl").textContent = "https://k7m.kr/" + code + "/";
+        $("legacy").checked = code === legacy;
+        $("remove").disabled = shelf.size === 1;
+        $("allstats").textContent =
+          "전체 " +
+          shelf.size +
+          "작품 · " +
+          total +
+          "장 · " +
+          links +
+          "개 주소" +
+          (legacy ? " · 이전 주소 연결 /" + legacy + "/" : "");
+        if (links > 21996) issues.push("배포 파일 수 초과");
+        $("channel").textContent =
+          links > 2996 || total > 996
+            ? "대용량 배포 · ZIP을 압축 해제한 뒤 Wrangler로 폴더를 올리세요."
+            : "Cloudflare Pages 대시보드에 ZIP을 직접 올릴 수 있습니다.";
+        $("projectnote").textContent = issues.length && total ? "배포 전 확인 · " + issues.join(" / ") : "";
+        $("zip").disabled = !!issues.length;
+        updateR2();
+      }
+      function selectWork(k) {
+        code = k;
+        let pr = shelf.get(k);
+        items = pr.list;
+        cfg = pr.cfg;
+        for (let i of items) if (!i.url) i.url = URL.createObjectURL(i.file);
+        $("find").value = "";
+        $("scene").replaceChildren();
+        $("info").textContent = "";
+        $("rows").scrollTop = 0;
+        fields.forEach((f, i) => ($(f).value = pr.settings[i + 2]));
+        configure();
+        draw();
+      }
+      $("work").onchange = () => {
+        let k = v("work");
+        keep();
+        selectWork(k);
+      };
+      function canAdd(k) {
+        if (!validCode(k)) {
+          toast("영문 소문자와 숫자 1~8자를 지정하세요.");
+          return false;
+        }
+        if (shelf.has(k)) {
+          toast("이미 사용 중인 작품 코드입니다.");
+          return false;
+        }
+        return true;
+      }
+      $("newwork").onclick = () => {
+        let k = v("newcode").trim();
+        if (!canAdd(k)) return;
+        keep();
+        shelf.set(k, blank());
+        $("newcode").value = "";
+        selectWork(k);
+        dirty = true;
+      };
+      $("newcode").onkeydown = (e) => {
+        if (e.key === "Enter") $("newwork").click();
+      };
+      $("rename").onclick = () => {
+        let k = prompt("새 코드로 바꾸면 기존 주소가 달라집니다. 공개 전 작품에만 권장합니다.", code)?.trim();
+        if (k == null || k === code || !canAdd(k)) return;
+        keep();
+        let p = shelf.get(code);
+        shelf.delete(code);
+        snapshots.delete(code);
+        waiting.delete(code);
+        shelf.set(k, p);
+        if (legacy === code) legacy = k;
+        selectWork(k);
+        dirty = true;
+      };
+      function release(p) {
+        for (let i of p.list) if (i.url) URL.revokeObjectURL(i.url);
+      }
+      $("remove").onclick = () => {
+        if (
+          shelf.size < 2 ||
+          !confirm("/" + code + "/ 작품을 현재 목록에서 제외할까요? R2에 올린 파일은 그대로 남습니다.")
+        )
+          return;
+        release(shelf.get(code));
+        snapshots.delete(code);
+        waiting.delete(code);
+        shelf.delete(code);
+        if (legacy === code) legacy = "";
+        selectWork(shelf.keys().next().value);
+        dirty = true;
+      };
+      $("legacy").onchange = () => {
+        if ($("legacy").checked && legacy && legacy !== code) {
+          $("legacy").checked = false;
+          return alert(
+            "이전 주소는 /" + legacy + "/ 작품에 이미 연결되어 있습니다. 먼저 그 작품에서 해제하세요.",
+          );
+        }
+        legacy = $("legacy").checked ? code : "";
+        refresh();
+        dirty = true;
+      };
+      if (!window.SceneNative)
+        window.addEventListener("beforeunload", (e) => {
+          if (dirty || busy || waiting.size) {
+            e.preventDefault();
+            e.returnValue = "";
+          }
+        });
+      document.addEventListener(
+        "change",
+        (e) => {
+          if (e.target.closest("#rows") || fields.includes(e.target.id)) dirty = true;
+        },
+        true,
+      );
+      $("save").onclick = async () => {
+        keep();
+        let works = [],
+          data = [];
+        for (let [id, pr] of shelf) {
+          works.push({
+            id,
+            cfg: pr.cfg,
+            r2: snapshots.get(id),
+            settings: pr.settings,
+            files: pr.list.map((i) => [i.file.name, i.file.size, i.id, i.label, i.mode, i.role]),
+          });
+          for (let i of pr.list) data.push(i.file);
+        }
+        let meta = enc.encode(JSON.stringify({ app: "sk5", selected: code, legacy, works }));
+        let length = new Uint8Array(4);
+        new DataView(length.buffer).setUint32(0, meta.length, true);
+        const name = "k7m-" + new Date().toISOString().replace(/[^0-9]/g, "") + ".sk5";
+        if (busy) return;
+        busy = true;
+        document.querySelector("main").inert = true;
+        try {
+          if (!(await download(name, new Blob([length, meta, ...data], { type: "application/octet-stream" }))))
+            return;
+          dirty = false;
+        } finally {
+          document.querySelector("main").inert = false;
+          busy = false;
+        }
+        toast("전체 " + works.length + "작품 작업 파일 저장 요청 완료");
+      };
+      $("load").onchange = async (e) => {
+        let file = e.target.files[0];
+        e.target.value = "";
+        if (!file || busy) return;
+        document.querySelector("main").inert = true;
+        try {
+          let length = new DataView(await file.slice(0, 4).arrayBuffer()).getUint32(0, true),
+            pos = 4 + length;
+          if (length > 64000000 || pos > file.size) throw Error();
+          let m = JSON.parse(await file.slice(4, pos).text()),
+            single = m.app === "sk2";
+          if (!single && m.app !== "sk3" && m.app !== "sk5") throw Error();
+          let collection = single ? [{ ...m, id: code }] : m.works,
+            fresh = new Map(),
+            freshR2 = new Map();
+          for (let pr of collection) {
+            if (
+              !validCode(pr.id) ||
+              fresh.has(pr.id) ||
+              !Array.isArray(pr.files) ||
+              pr.files.length > 980 ||
+              !Array.isArray(pr.settings) ||
+              pr.settings.length !== 4 ||
+              !pr.settings.every((t) => typeof t === "string") ||
+              !["quality", "size"].every((k, j) =>
+                [...$(k).options].some((o) => o.value === pr.settings[j + 2]),
+              )
+            )
+              throw Error();
+            const old = m.app !== "sk5",
+              config = old ? migrateConfig(pr.settings) : validateCfg(pr.cfg);
+            let list = pr.files.map(([name, size, id, label, mode, role]) => {
+              if (old && mode === "a") mode = "*";
+              if (
+                typeof name !== "string" ||
+                typeof label !== "string" ||
+                typeof mode !== "string" ||
+                typeof role !== "string" ||
+                (mode !== "*" && !Object.hasOwn(config.m, mode)) ||
+                !Object.hasOwn(config.r, role) ||
+                !Number.isInteger(id) ||
+                id < 10 ||
+                id > 199 ||
+                !Number.isSafeInteger(size) ||
+                size < 1 ||
+                pos + size > file.size
+              )
+                throw Error();
+              let ext = name.split(".").pop().toLowerCase();
+              if (!["png", "jpg", "jpeg", "webp"].includes(ext)) throw Error();
+              let src = new File([file.slice(pos, pos + size)], name, {
+                type: "image/" + (ext === "jpg" ? "jpeg" : ext),
+              });
+              pos += size;
+              return { file: src, id, label, mode, role };
+            });
+            fresh.set(pr.id, { list, settings: pr.settings, cfg: config });
+            if (!single && pr.r2 && validRecord(pr.r2)) freshR2.set(pr.id, pr.r2);
+          }
+          if (
+            pos !== file.size ||
+            (!single && (!fresh.has(m.selected) || (m.legacy !== "" && !fresh.has(m.legacy))))
+          )
+            throw Error();
+          if (single) {
+            if (items.length && !confirm("현재 /" + code + "/ 작품만 이전 .sk2 내용으로 교체할까요?")) return;
+            release(shelf.get(code));
+            snapshots.delete(code);
+            waiting.delete(code);
+            shelf.set(code, fresh.get(code));
+            selectWork(code);
+            dirty = true;
+          } else {
+            if (
+              [...shelf.values()].some((p) => p.list.length) &&
+              !confirm("현재 전체 작품 목록을 작업 파일의 " + fresh.size + "개 작품으로 교체할까요?")
+            )
+              return;
+            shelf.forEach(release);
+            snapshots = freshR2;
+            waiting.clear();
+            shelf = fresh;
+            legacy = m.legacy;
+            selectWork(m.selected);
+            dirty = false;
+          }
+          $("info").textContent = single
+            ? "이전 작업을 /" + code + "/ 작품에 가져왔습니다."
+            : "전체 작업 복원 완료";
+        } catch {
+          alert("유효한 SceneKit .sk2, .sk3 또는 .sk5 작업 파일을 선택하세요.");
+        } finally {
+          document.querySelector("main").inert = false;
+        }
+      };
+      $("zip").onclick = async () => {
+        if (busy || $("zip").disabled) return;
+        keep();
+        busy = true;
+        document.querySelector("main").inert = true;
+        let status = $("status"),
+          progress = $("progress"),
+          entries = new Map(),
+          current = "";
+        progress.hidden = false;
+        progress.value = 0;
+        progress.max = [...shelf.values()].reduce((n, p) => n + p.list.length, 0);
+        try {
+          let routes = [],
+            requests = new Set();
+          for (let [k, pr] of shelf) {
+            let { dict, ns, problems } = inspectProject(pr);
+            if (!validCode(k) || problems.length) throw Error("작품 " + k + "의 설정을 확인하세요.");
+            let paths = new Map();
+            for (let x of axes(pr.cfg))
+              for (let r in pr.cfg.r)
+                for (let n of ns) {
+                  let { image } = resolve(x, r, n, dict, pr.cfg);
+                  if (
+                    !image ||
+                    (image.mode !== "*" && image.mode !== x) ||
+                    !choices(r, pr.cfg).includes(image.role)
+                  )
+                    throw Error("조건을 벗어난 연결입니다.");
+                  let filename = prefix(x) + r + n + ".webp",
+                    url = k + "/" + filename;
+                  if (requests.has(url)) throw Error("중복 주소");
+                  requests.add(url);
+                  if (!paths.has(image)) paths.set(image, url);
+                  else routes.push([url, paths.get(image)]);
+                  if (k === legacy) {
+                    requests.add(filename);
+                    routes.push([filename, paths.get(image)]);
+                  }
+                }
+            for (let i of pr.list) {
+              current = k + "/" + i.file.name;
+              status.textContent =
+                "WebP 변환 중 · " + (progress.value + 1) + " / " + progress.max + " · " + current;
+              if (paths.has(i)) entries.set(paths.get(i), await encode(i, pr.settings));
+              progress.value++;
+            }
+          }
+          let rules = [];
+          for (let [url, target] of routes) {
+            if (!entries.has(target) || entries.has(url)) throw Error("내부 주소 오류");
+            if (rules.length < 2000) rules.push("/" + url + " /" + target + " 200");
+            else entries.set(url, entries.get(target));
+          }
+          if (rules.length) entries.set("_redirects", rules.join("\n") + "\n");
+          entries.set("_headers", "/*\n  X-Robots-Tag: noindex, noimageindex\n");
+          entries.set(
+            "index.html",
+            '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>k7m</title>k7m',
+          );
+          entries.set("404.html", '<!doctype html><meta charset="utf-8"><title>404</title>404');
+          if (entries.size > 20000) throw Error("배포 파일 수 초과");
+          let blob = pack(entries),
+            large = entries.size > 1000;
+          if (!(await download(large ? "k7m-unzip-for-wrangler.zip" : "k7m-all-pages.zip", blob))) return;
+          status.textContent =
+            "저장 요청 완료 · " +
+            shelf.size +
+            "작품 · " +
+            requests.size +
+            "개 주소 · " +
+            (blob.size < 1048576
+              ? Math.ceil(blob.size / 1024) + " KiB"
+              : (blob.size / 1048576).toFixed(2) + " MiB") +
+            (large ? " · 압축을 풀고 Wrangler로 배포하세요." : " · Pages 대시보드 업로드용");
+        } catch (e) {
+          status.textContent = "저장 실패 · " + current + " · " + e.message;
+        } finally {
+          progress.hidden = true;
+          busy = false;
+          document.querySelector("main").inert = false;
+        }
+      };
+      function changeImage(i) {
+        const picker = el("input");
+        picker.type = "file";
+        picker.accept = "image/png,image/webp,image/jpeg";
+        picker.onchange = async () => {
+          const f = picker.files[0];
+          if (!f || busy || !items.includes(i)) return;
+          try {
+            if (!/\.(png|webp|jpe?g)$/i.test(f.name)) throw Error();
+            const bitmap = await createImageBitmap(f);
+            bitmap.close();
+            if (busy || !items.includes(i)) return;
+            URL.revokeObjectURL(i.url);
+            i.file = f;
+            i.url = URL.createObjectURL(f);
+            i.thumb = "";
+            dirty = true;
+            draw();
+            toast(i.id + "번 교체 완료 · 기존 장면명과 조건을 유지합니다.");
+          } catch {
+            toast("정지 PNG, JPG 또는 WebP를 선택하세요.");
+          }
+        };
+        picker.click();
+      }
+      const validPath = (k) => typeof k === "string" && /^[a-z]{1,2}(?:[1-9][0-9]|1[0-9]{2})\.webp$/.test(k);
+      function validRecord(r) {
+        return (
+          typeof r.when === "number" &&
+          Number.isFinite(r.when) &&
+          r.hashes &&
+          typeof r.hashes === "object" &&
+          Object.entries(r.hashes).every(
+            ([k, t]) => validPath(k) && typeof t === "string" && /^[a-f0-9]{64}$/.test(t),
+          ) &&
+          Array.isArray(r.retired) &&
+          r.retired.every(validPath)
+        );
+      }
+      function updateR2() {
+        const prev = snapshots.get(code),
+          queue = waiting.get(code),
+          total = nums.length * combos(cfg);
+        $("folder").textContent = "R2 폴더 /" + code + "/";
+        $("record").textContent = prev
+          ? "마지막 업로드 기록 · " + new Date(prev.when).toLocaleString("ko-KR")
+          : "첫 업로드 · 작품 전체를 선택하세요";
+        $("explain").textContent =
+          nums.length +
+          "개 장면 × " +
+          combos(cfg) +
+          "가지 조합 = " +
+          total +
+          "개 WebP. " +
+          (prev ? "업로드 완료로 표시한 로컬 기록과 비교합니다." : "공용 그림도 각 주소에 저장됩니다.");
+        $("full").disabled = !!queue || !items.length || !!errors.length;
+        $("diff").disabled = !prev || $("full").disabled;
+        $("full").classList.toggle("go", !prev);
+        $("diff").classList.toggle("go", !!prev);
+        $("report").textContent = queue?.message || "";
+        $("pending").hidden = !queue;
+        $("instruction").textContent =
+          "R2의 /" +
+          code +
+          "/에 이번 ZIP 안의 WebP를 전부 올리고 성공을 확인한 뒤 아래를 누르세요. 업로드 전이라면 기록하지 마세요.";
+        const retired = queue?.snapshot.retired || prev?.retired || [];
+        $("removed").hidden = !retired.length;
+        $("removedTitle").textContent = "기존 주소 확인 필요 · " + retired.length + "개";
+        $("unused").value = retired.map((k) => "https://k7m.kr/" + code + "/" + k).join("\n");
+      }
+      async function hash(bytes) {
+        if (!globalThis.crypto?.subtle) throw Error("PC Chrome 또는 Edge에서 파일을 직접 열어 주세요.");
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      async function exportR2(diff) {
+        if (busy || !validCode(code) || errors.length || !items.length || waiting.has(code)) return;
+        const prev = snapshots.get(code);
+        if (diff && !prev) return;
+        keep();
+        let pr = shelf.get(code),
+          { dict, ns, problems } = inspectProject(pr);
+        if (problems.length) return toast(problems[0]);
+        busy = true;
+        document.querySelector("main").inert = true;
+        const progress = $("rprog"),
+          report = $("report");
+        progress.hidden = false;
+        progress.value = 0;
+        try {
+          const bins = new Map(),
+            hashes = {},
+            output = new Map();
+          for (let x of axes(pr.cfg))
+            for (let r in pr.cfg.r)
+              for (let n of ns) {
+                let { image } = resolve(x, r, n, dict, pr.cfg),
+                  key = prefix(x) + r + n + ".webp";
+                if (
+                  !validPath(key) ||
+                  !image ||
+                  (image.mode !== "*" && image.mode !== x) ||
+                  !choices(r, pr.cfg).includes(image.role)
+                )
+                  throw Error("그림 조건 확인 필요 · " + key);
+                if (!bins.has(image)) bins.set(image, []);
+                bins.get(image).push(key);
+              }
+          progress.max = bins.size;
+          let total = 0;
+          for (let [image, keys] of bins) {
+            report.textContent = "/" + code + "/ 파일 비교 중 · " + (progress.value + 1) + " / " + bins.size;
+            let data = await encode(image, pr.settings),
+              sig = await hash(data);
+            for (let k of keys) {
+              hashes[k] = sig;
+              if (!diff || prev.hashes[k] !== sig) {
+                output.set(k, data);
+                total += data.length;
+              }
+            }
+            progress.value++;
+          }
+          if (output.size > 65535) throw Error("ZIP 파일 수가 너무 많습니다. 조건 수를 줄이세요.");
+          if (total >= 4 * 1024 ** 3 - 1e6)
+            throw Error("예상 ZIP 용량이 4GiB를 넘습니다. 변환 크기를 줄이세요.");
+          const retired = [...new Set([...(prev?.retired || []), ...Object.keys(prev?.hashes || {})])].filter(
+            (k) => !Object.hasOwn(hashes, k),
+          );
+          const snapshot = { hashes, retired, when: 0 };
+          if (!output.size) {
+            if (retired.length !== (prev?.retired.length || 0)) {
+              snapshot.when = prev.when;
+              snapshots.set(code, snapshot);
+              dirty = true;
+              updateR2();
+            }
+            report.textContent =
+              "추가하거나 덮어쓸 파일이 없습니다." +
+              (retired.length ? " 이전 주소 목록을 확인하세요. R2에는 그대로 남습니다." : "");
+            return;
+          }
+          const blob = pack(output);
+          if (!(await download("k7m-" + code + (diff ? "-changes" : "-full") + ".zip", blob))) {
+            report.textContent = "저장을 취소했습니다.";
+            return;
+          }
+          const message =
+            "/" +
+            code +
+            "/ · " +
+            (diff ? "변경분" : "작품 전체") +
+            " " +
+            output.size +
+            "개 / 전체 " +
+            Object.keys(hashes).length +
+            "개 · " +
+            (blob.size < 1048576
+              ? Math.ceil(blob.size / 1024) + " KiB"
+              : (blob.size / 1048576).toFixed(2) + " MiB");
+          waiting.set(code, { snapshot, message });
+          updateR2();
+        } catch (e) {
+          report.textContent = "내보내기 실패 · " + e.message;
+        } finally {
+          progress.hidden = true;
+          busy = false;
+          document.querySelector("main").inert = false;
+        }
+      }
+      $("diff").onclick = () => exportR2(true);
+      $("full").onclick = () => exportR2(false);
+      $("cancelR").onclick = () => {
+        waiting.delete(code);
+        updateR2();
+        toast("이전 업로드 기준을 유지합니다.");
+      };
+      $("commit").onclick = () => {
+        let q = waiting.get(code);
+        if (!q || busy) return;
+        if (
+          !confirm(
+            "/" + code + "/ 폴더에 이번 ZIP의 WebP 파일을 모두 업로드했나요? 실제 서버 확인은 직접 해 주세요.",
+          )
+        )
+          return;
+        q.snapshot.when = Date.now();
+        snapshots.set(code, q.snapshot);
+        waiting.delete(code);
+        dirty = true;
+        updateR2();
+        $("save").click();
+      };
+      configure();
+      draw();
+    </script>
+  </body>
+</html>
