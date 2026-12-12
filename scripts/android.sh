@@ -25,6 +25,6 @@ if [ -z "${KS:-}" ]; then
   keytool -genkeypair -storetype PKCS12 -keystore "$KS" -alias scenekit -storepass:env KS_PASS -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=SceneKit local build"
  fi
 fi
-APK="dist/SceneKit-5.0-android.apk"
+APK="dist/SceneKit-5.1-android.apk"
 "$BT/apksigner" sign --ks "$KS" --ks-pass env:KS_PASS --v4-signing-enabled false --out "$APK" "$TMP/aligned.apk"
 "$BT/apksigner" verify -v "$APK"

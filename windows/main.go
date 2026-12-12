@@ -38,7 +38,7 @@ func main() {
 		problem()
 		return
 	}
-	view := webview.NewWithOptions(webview.WebViewOptions{DataPath: filepath.Join(cache, "SceneKit", "WebView2"), AutoFocus: true, WindowOptions: webview.WindowOptions{Title: "SceneKit 5  ·  k7m.kr", Width: 1180, Height: 790, Center: true}})
+	view := webview.NewWithOptions(webview.WebViewOptions{DataPath: filepath.Join(cache, "SceneKit", "WebView2"), AutoFocus: true, WindowOptions: webview.WindowOptions{Title: "SceneKit 5.1  ·  k7m.kr", Width: 1180, Height: 790, Center: true}})
 	if view == nil {
 		problem()
 		return
